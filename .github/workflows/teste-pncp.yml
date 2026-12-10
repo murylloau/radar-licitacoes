@@ -7,8 +7,8 @@ jobs:
     steps:
       - run: |
           echo "== busca (10 tentativas)"
-          for i in $(seq 1 10); do
-            curl -s -o /dev/null -m 30 -w "%{http_code} em %{time_total}s\n" "https://pncp.gov.br/api/search/?q=monitor&tipos_documento=edital&status=recebendo_proposta&pagina=1&tam_pagina=1"
+          for i in $(seq 1 25); do
+            curl -s -o /dev/null -m 30 -w "%{http_code} em %{time_total}s\n" "https://pncp.gov.br/api/search/?q=monitor&tipos_documento=edital&status=recebendo_proposta&pagina=1&tam_pagina=1" || true
           done
-          echo "== itens"; curl -s -o /dev/null -m 30 -w "%{http_code} em %{time_total}s\n" "https://pncp.gov.br/api/pncp/v1/orgaos/04477634000190/compras/2026/69/itens?pagina=1&tamanhoPagina=5"
-          echo "== consulta"; curl -s -o /dev/null -m 30 -w "%{http_code} em %{time_total}s\n" "https://pncp.gov.br/api/consulta/v1/orgaos/04477634000190/compras/2026/69"
+          echo "== itens"; curl -s -o /dev/null -m 30 -w "%{http_code} em %{time_total}s\n" "https://pncp.gov.br/api/pncp/v1/orgaos/04477634000190/compras/2026/69/itens?pagina=1&tamanhoPagina=5" || true
+          echo "== consulta"; curl -s -o /dev/null -m 30 -w "%{http_code} em %{time_total}s\n" "https://pncp.gov.br/api/consulta/v1/orgaos/04477634000190/compras/2026/69" || true
