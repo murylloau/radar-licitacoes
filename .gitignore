@@ -1,0 +1,9 @@
+# Segredos e arquivos gerados: nunca vao para o GitHub
+telegram.json
+dados/base.json
+dados/*.tmp
+logs/
+relatorio.html
+relatorio.csv
+__pycache__/
+*.pyc

@@ -1,0 +1,84 @@
+name: Radar de Licitações
+
+on:
+  schedule:
+    # Horários em UTC (Brasília = UTC-3). Segunda a sexta às 7h17 de Brasília.
+    # As chamadas das 10h17 e 13h17 só trabalham se a das 7h17 falhou:
+    # o robô roda uma vez por dia (opção --uma-vez-por-dia).
+    - cron: "17 10 * * 1-5"
+    - cron: "17 13 * * 1-5"
+    - cron: "17 16 * * 1-5"
+  workflow_dispatch:          # botão "Run workflow" na aba Actions: roda na hora
+    inputs:
+      telegram:
+        description: "Enviar os avisos no Telegram?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write             # para guardar no repositório quais avisos já foram enviados
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TZ: America/Sao_Paulo
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Baixar o robô
+        uses: actions/checkout@v7
+
+      - name: Recuperar as análises anteriores
+        uses: actions/cache/restore@v6
+        with:
+          path: dados/base.json
+          key: radar-base-${{ github.run_id }}
+          restore-keys: radar-base-
+
+      - name: Rodar o radar
+        id: radar
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENTO: ${{ github.event_name }}
+          COM_TELEGRAM: ${{ inputs.telegram }}
+        run: |
+          python3 produtos.py
+          ARGS=""
+          if [ "$EVENTO" = "schedule" ]; then ARGS="--uma-vez-por-dia"; fi
+          if [ "$EVENTO" = "workflow_dispatch" ] && [ "$COM_TELEGRAM" = "false" ]; then ARGS="--sem-telegram"; fi
+          python3 buscar_licitacoes.py $ARGS
+
+      - name: Guardar as análises para a próxima vez
+        if: always() && steps.radar.outputs.rodou == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: dados/base.json
+          key: radar-base-${{ github.run_id }}
+
+      - name: Guardar no repositório os avisos já enviados
+        if: always() && steps.radar.outputs.rodou == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in dados/estado.json dados/avisados.json; do [ -f "$f" ] && git add "$f"; done
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git commit -m "radar: avisos e estado de $(date +%d/%m/%Y)"
+          for i in 1 2 3; do git pull --rebase --quiet && git push --quiet && exit 0; sleep 5; done
+          exit 1
+
+      - name: Guardar o relatório (fica em Summary > Artifacts por 7 dias)
+        if: always() && steps.radar.outputs.rodou == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio
+          path: |
+            relatorio.html
+            relatorio.csv
+          retention-days: 7
+          if-no-files-found: ignore
