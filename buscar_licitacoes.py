@@ -41,6 +41,7 @@ CONFIG = PASTA / "config.json"
 TELEGRAM = PASTA / "telegram.json"
 BASE = PASTA / "dados" / "base.json"            # cache das analises (grande; no GitHub fica no cache do Actions)
 ESTADO = PASTA / "dados" / "estado.json"        # controle de ativacao/execucao (pequeno; vai para o repositorio)
+HISTORICO = PASTA / "dados" / "historico.json"  # licitacoes avisadas uma a uma (para o botao Historico)
 AVISADOS = PASTA / "dados" / "avisados.json"    # licitacoes ja avisadas -> prazo (pequeno; vai para o repositorio)
 REL_HTML = PASTA / "relatorio.html"
 REL_CSV = PASTA / "relatorio.csv"
@@ -382,9 +383,11 @@ def mensagem_telegram(l):
     return "\n".join(linhas)
 
 
-def enviar_telegram(tg, texto):
-    corpo = urllib.parse.urlencode({"chat_id": tg["chat_id"], "text": texto[:4096], "parse_mode": "HTML",
-                                    "disable_web_page_preview": "true"}).encode()
+def enviar_telegram(tg, texto, botoes=None):
+    dados = {"chat_id": tg["chat_id"], "text": texto[:4096], "parse_mode": "HTML", "disable_web_page_preview": "true"}
+    if botoes:
+        dados["reply_markup"] = json.dumps({"inline_keyboard": botoes})
+    corpo = urllib.parse.urlencode(dados).encode()
     for _ in range(4):
         try:
             with urllib.request.urlopen(f"https://api.telegram.org/bot{tg['token']}/sendMessage", corpo, timeout=30) as r:
@@ -703,9 +706,19 @@ def main():
                 resumidas = [l for l in a_notificar if not l["prioritario"]]
             else:
                 individuais = resumidas = []      # Telegram fora do ar: tenta tudo de novo na proxima execucao
+        historico = ler_json(HISTORICO, {})
         for l in individuais:
-            if enviar_telegram(tg, mensagem_telegram(l)):
+            botoes = [[{"text": "🏆 Ganhei", "callback_data": f"g|{l['chave']}"[:64]},
+                       {"text": "❌ Perdi", "callback_data": f"p|{l['chave']}"[:64]}]]
+            if enviar_telegram(tg, mensagem_telegram(l), botoes):
                 marcar(l)
+                historico[l["chave"]] = {
+                    "orgao": l["orgao"], "local": f"{l['municipio']}/{l['uf']}",
+                    "produtos": ", ".join(sorted({i["descricao"][:40] for i in l["itens_interesse"]}))[:200]
+                                or l["objeto_completo"][:200],
+                    "inicio": l["abertura_txt"], "prazo": l.get("encerramento") or l.get("prazo"),
+                    "prazo_txt": l["prazo_txt"], "link": l["link"], "avisado": hoje}
+                gravar_json(HISTORICO, historico)
                 enviados += 1
                 estado["ultimo_envio"] = hoje
                 gravar_json(AVISADOS, avisados)
