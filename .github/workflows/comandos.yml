@@ -1,0 +1,27 @@
+name: Botão do Telegram
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"     # confere o botão a cada ~10 minutos (o GitHub pode atrasar um pouco)
+  workflow_dispatch:
+
+permissions:
+  actions: write               # para disparar a busca
+  contents: read
+
+concurrency:
+  group: comandos
+  cancel-in-progress: false
+
+jobs:
+  comandos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir o botão
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 comandos.py
