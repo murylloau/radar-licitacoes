@@ -387,8 +387,11 @@ def mensagem_telegram(l):
     linhas += [
         f"📅 <b>Início:</b> {l['abertura_txt']}",
         f"⏰ <b>Encerra:</b> {l['prazo_txt']} ({l['dias_txt']})",
-        f"🔗 <a href=\"{l['link']}\">Ver licitação</a>",
+        f"🔗 <a href=\"{l['link']}\">Ver licitação (PNCP, portal oficial)</a>",
     ]
+    if l.get("plataforma"):
+        site = urllib.parse.urlparse(l["plataforma"]).netloc.removeprefix("www.") or "site"
+        linhas.append(f"🖥 Onde dar o lance: <a href=\"{e(l['plataforma'])}\">{e(site)}</a>")
     return "\n".join(linhas)
 
 
@@ -736,7 +739,8 @@ def main():
                 individuais = resumidas = []      # Telegram fora do ar: tenta tudo de novo na proxima execucao
         historico = ler_json(HISTORICO, {})
         for l in individuais:
-            botoes = [[{"text": "🏆 Ganhei", "callback_data": f"g|{l['chave']}"[:64]},
+            botoes = [[{"text": "📝 Cotar", "callback_data": f"c|{l['chave']}"[:64]}],
+                      [{"text": "🏆 Ganhei", "callback_data": f"g|{l['chave']}"[:64]},
                        {"text": "❌ Perdi", "callback_data": f"p|{l['chave']}"[:64]}]]
             if enviar_telegram(tg, mensagem_telegram(l), botoes):
                 marcar(l)
@@ -745,7 +749,11 @@ def main():
                     "produtos": ", ".join(sorted({i["descricao"][:40] for i in l["itens_interesse"]}))[:200]
                                 or l["objeto_completo"][:200],
                     "inicio": l["abertura_txt"], "prazo": l.get("encerramento") or l.get("prazo"),
-                    "prazo_txt": l["prazo_txt"], "link": l["link"], "avisado": hoje}
+                    "prazo_txt": l["prazo_txt"], "link": l["link"], "avisado": hoje,
+                    "plataforma": l.get("plataforma"),
+                    "itens": [[i["descricao"][:90], i["quantidade"], i["unidade"],
+                               None if i.get("sigiloso") else i.get("valor_unit"), i.get("pago_antes")]
+                              for i in l["itens_interesse"][:25]]}
                 gravar_json(HISTORICO, historico)
                 enviados += 1
                 estado["ultimo_envio"] = hoje
