@@ -41,7 +41,17 @@ def analisar(link, caminho_precos):
         if e.code == 404:
             raise ValueError("O PNCP não encontrou essa contratação. Confira o link.") from e
         raise
-    itens = (dados.get("data") or dados.get("items") or dados.get("resultado") or []) if isinstance(dados, dict) else (dados or [])
+    if isinstance(dados, dict):
+        itens = dados.get("itens") or dados.get("data") or dados.get("items") or dados.get("resultado") or []
+        total_paginas = int(dados.get("totalPaginas") or dados.get("total_paginas") or 1)
+        for pagina in range(2, min(total_paginas, 20) + 1):
+            proxima = baixar(url + f"?pagina={pagina}&tamanhoPagina=500")
+            lote = (proxima.get("itens") or proxima.get("data") or proxima.get("items") or []) if isinstance(proxima, dict) else (proxima or [])
+            if not lote:
+                break
+            itens.extend(lote)
+    else:
+        itens = dados or []
     if not itens:
         return "Não encontrei itens publicados para essa licitação."
     historico = Precos(caminho_precos)
