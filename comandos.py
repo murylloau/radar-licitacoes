@@ -5,6 +5,7 @@
 import html
 import json
 import os
+import re
 import subprocess
 import urllib.parse
 import urllib.request
@@ -14,9 +15,10 @@ from pathlib import Path
 TOKEN, CHAT = os.environ["TELEGRAM_TOKEN"], str(os.environ["TELEGRAM_CHAT_ID"])
 DADOS = Path(__file__).resolve().parent / "dados"
 HISTORICO, RESULTADOS = DADOS / "historico.json", DADOS / "resultados.json"
-BUSCAR, HIST = "🔎 Buscar licitações", "📊 Histórico"
+PENDENTE = DADOS / "analise_pendente.json"
+BUSCAR, HIST, ANALISAR = "🔎 Buscar licitações", "📊 Histórico", "🧮 Analisar licitação"
 PAINEL = "https://murylloau.github.io/radar-licitacoes/"
-TECLADO = json.dumps({"keyboard": [[{"text": "📋 Painel", "web_app": {"url": PAINEL}}], [{"text": BUSCAR}, {"text": HIST}]],
+TECLADO = json.dumps({"keyboard": [[{"text": "📋 Painel", "web_app": {"url": PAINEL}}], [{"text": BUSCAR}, {"text": HIST}], [{"text": ANALISAR}]],
                       "resize_keyboard": True, "is_persistent": True})
 
 
@@ -74,8 +76,6 @@ def texto_historico():
 
 
 atualizacoes = tg("getUpdates", timeout=0)
-if atualizacoes:                           # confirma a leitura para não repetir na próxima vez
-    tg("getUpdates", offset=atualizacoes[-1]["update_id"] + 1, timeout=0)
 
 resultados, mudou, pedidos = ler(RESULTADOS), False, []
 for u in atualizacoes:
@@ -102,7 +102,23 @@ for u in atualizacoes:
 if mudou:
     RESULTADOS.write_text(json.dumps(resultados, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
 
-if any(p == HIST or p.startswith("/historico") for p in pedidos):
+pendente = ler(PENDENTE)
+if any(p == ANALISAR or p.startswith("/analisar") for p in pedidos):
+    PENDENTE.parent.mkdir(exist_ok=True)
+    PENDENTE.write_text(json.dumps({"aguardando_link": True}), encoding="utf-8")
+    responder("🧮 <b>Analisar licitação</b>\nEnvie agora o link público da licitação no PNCP. Vou listar os itens, o preço unitário estimado no edital e a mediana paga em compras públicas anteriores, quando houver histórico comparável.")
+elif pendente.get("aguardando_link") and pedidos:
+    link = next((p.strip() for p in reversed(pedidos) if "pncp.gov.br" in p or re.search(r"\d{14}\D+\d{4}\D+\d+", p)), None)
+    if link:
+        try:
+            from analisar_licitacao import analisar
+            responder(analisar(link, DADOS / "precos.json"))
+            PENDENTE.write_text(json.dumps({"aguardando_link": False}), encoding="utf-8")
+        except Exception as e:
+            responder("⚠️ Não consegui concluir a análise: " + str(e)[:700] + "\nConfira o link e tente novamente.")
+    else:
+        responder("Ainda estou aguardando o link do PNCP. Envie o endereço completo da licitação.")
+elif any(p == HIST or p.startswith("/historico") for p in pedidos):
     responder(texto_historico())
 if any(p == BUSCAR or p.startswith("/buscar") for p in pedidos):
     if radar_rodando():
@@ -110,6 +126,11 @@ if any(p == BUSCAR or p.startswith("/buscar") for p in pedidos):
     else:
         subprocess.run(["gh", "workflow", "run", "radar.yml", "-f", "telegram=true"], check=True)
         responder("✅ Busca iniciada! Em instantes aparece a tela de carregamento.")
-elif pedidos and not any(p == HIST or p.startswith("/historico") for p in pedidos):
-    responder(f"Use os botões aqui embaixo: {BUSCAR} ou {HIST}.")
+elif pedidos and not any(p in (HIST, ANALISAR) or p.startswith(("/historico", "/analisar")) for p in pedidos) and not pendente.get("aguardando_link"):
+    responder(f"Use os botões: {BUSCAR}, {HIST} ou {ANALISAR}.")
 print(f"{len(pedidos)} mensagem(ns), resultados alterados: {mudou}")
+
+
+# Confirma as atualizações somente depois de processá-las, evitando perder mensagens em falhas.
+if atualizacoes:
+    tg("getUpdates", offset=atualizacoes[-1]["update_id"] + 1, timeout=0)
