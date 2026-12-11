@@ -76,8 +76,6 @@ def texto_historico():
 
 
 atualizacoes = tg("getUpdates", timeout=0)
-if atualizacoes:                           # confirma a leitura para não repetir na próxima vez
-    tg("getUpdates", offset=atualizacoes[-1]["update_id"] + 1, timeout=0)
 
 resultados, mudou, pedidos = ler(RESULTADOS), False, []
 for u in atualizacoes:
@@ -115,9 +113,9 @@ elif pendente.get("aguardando_link") and pedidos:
         try:
             from analisar_licitacao import analisar
             responder(analisar(link, DADOS / "precos.json"))
+            PENDENTE.write_text(json.dumps({"aguardando_link": False}), encoding="utf-8")
         except Exception as e:
             responder("⚠️ Não consegui concluir a análise: " + str(e)[:700] + "\nConfira o link e tente novamente.")
-        PENDENTE.write_text(json.dumps({"aguardando_link": False}), encoding="utf-8")
     else:
         responder("Ainda estou aguardando o link do PNCP. Envie o endereço completo da licitação.")
 elif any(p == HIST or p.startswith("/historico") for p in pedidos):
@@ -131,3 +129,8 @@ if any(p == BUSCAR or p.startswith("/buscar") for p in pedidos):
 elif pedidos and not any(p in (HIST, ANALISAR) or p.startswith(("/historico", "/analisar")) for p in pedidos) and not pendente.get("aguardando_link"):
     responder(f"Use os botões: {BUSCAR}, {HIST} ou {ANALISAR}.")
 print(f"{len(pedidos)} mensagem(ns), resultados alterados: {mudou}")
+
+
+# Confirma as atualizações somente depois de processá-las, evitando perder mensagens em falhas.
+if atualizacoes:
+    tg("getUpdates", offset=atualizacoes[-1]["update_id"] + 1, timeout=0)
