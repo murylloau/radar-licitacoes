@@ -35,7 +35,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from produtos import VERSAO_REGRAS, categorias_do_texto, normalizar
+from precos import Precos
+from produtos import VERSAO_REGRAS, categorias_do_item, categorias_do_texto, normalizar
 
 PASTA = Path(__file__).resolve().parent
 CONFIG = PASTA / "config.json"
@@ -43,6 +44,7 @@ TELEGRAM = PASTA / "telegram.json"
 BASE = PASTA / "dados" / "base.json"            # cache das analises (grande; no GitHub fica no cache do Actions)
 ESTADO = PASTA / "dados" / "estado.json"        # controle de ativacao/execucao (pequeno; vai para o repositorio)
 HISTORICO = PASTA / "dados" / "historico.json"  # licitacoes avisadas uma a uma (para o botao Historico)
+PRECOS = PASTA / "dados" / "precos.json"        # precos pagos em licitacoes passadas (cache do Actions)
 AVISADOS = PASTA / "dados" / "avisados.json"    # licitacoes ja avisadas -> prazo (pequeno; vai para o repositorio)
 REL_HTML = PASTA / "relatorio.html"
 REL_CSV = PASTA / "relatorio.csv"
@@ -243,7 +245,7 @@ def analisar_itens(c):
             soma_geral += i.get("valorTotal") or 0
         if i.get("materialOuServico") == "S":
             continue
-        cats = categorias_do_texto(i.get("descricao"))
+        cats = categorias_do_item(i.get("descricao"))
         if cats:
             interesse.append({
                 "n": i.get("numeroItem"), "descricao": (i.get("descricao") or "").strip(),
@@ -252,6 +254,7 @@ def analisar_itens(c):
                 "valor_unit": None if sig else (i.get("valorUnitarioEstimado") or None),
                 "valor_total": None if sig else (i.get("valorTotal") or None),
                 "sigiloso": sig,
+                "beneficio": i.get("tipoBeneficio"),   # 1 = exclusiva ME/EPP, 3 = cota reservada ME/EPP
             })
 
     # Sem lista de itens publicada: decide pelo texto do objeto.
@@ -298,18 +301,20 @@ def precisa_reanalisar(entrada, objeto):
     Reconfere com os itens guardados. So manda baixar de novo se aparecer item NOVO de
     interesse (para pegar quantidade e valor); se for so remocao, ajusta aqui mesmo."""
     a = entrada["analise"]
+    if any("beneficio" not in i for i in a.get("itens_interesse") or []):
+        return True                           # analise antiga, sem a informacao de ME/EPP
     if a.get("regras") == VERSAO_REGRAS:
         return False
     if "texto_itens" not in a:
         return True
     if a["total_itens_edital"]:
-        casam = {l for l in a["texto_itens"].split("\n") if l and categorias_do_texto(l)}
+        casam = {l for l in a["texto_itens"].split("\n") if l and categorias_do_item(l)}
         antigas = {normalizar(i["descricao"].strip()).strip() for i in a["itens_interesse"]}
         if casam - antigas:
             return True                       # item novo de interesse: baixa de novo
         mantidos = []
         for i in a["itens_interesse"]:
-            i["categorias"] = categorias_do_texto(i["descricao"])
+            i["categorias"] = categorias_do_item(i["descricao"])
             if i["categorias"]:
                 mantidos.append(i)
         a["itens_interesse"] = mantidos
@@ -372,6 +377,9 @@ def mensagem_telegram(l):
     if l["itens_interesse"]:
         for i in l["itens_interesse"][:8]:
             linhas.append(f"  • {e(i['descricao'][:70])} — {qtd(i['quantidade'])} {e(i['unidade'])}")
+            maximo = "sigiloso" if i.get("sigiloso") else reais(i["valor_unit"]) if i.get("valor_unit") else "não informado"
+            pago = f"~{reais(i['pago_antes'])} ({i['pago_n']} licit.)" if i.get("pago_antes") else "sem referência ainda"
+            linhas.append(f"     💰 Máx.: <b>{maximo}</b> | Pago antes: {pago}")
         if len(l["itens_interesse"]) > 8:
             linhas.append(f"  … e mais {len(l['itens_interesse']) - 8} itens")
     else:
@@ -638,6 +646,10 @@ def main():
         for k, v in base.items():
             if k not in selecionados and v["analise"]["relevante"] and v.get("edital"):
                 selecionados[k] = v["edital"]
+    # So o que MEI pode disputar sem concorrer com empresa grande: itens exclusivos ou com cota para ME/EPP
+    if cfg.get("somente_me_epp", True):
+        selecionados = {k: c for k, c in selecionados.items()
+                        if any(i.get("beneficio") in (1, 3) for i in base[k]["analise"]["itens_interesse"])}
     # So licitacoes online: tira as presenciais (precisa ir pessoalmente) e os leiloes (o governo vendendo)
     selecionados = {k: c for k, c in selecionados.items()
                     if not re.search(r"presencial|leil", c.get("modalidade") or "", re.I)}
@@ -666,7 +678,20 @@ def main():
 
     lics = [montar(c, base[k]["analise"], prioritarios) for k, c in selecionados.items()]
     lics.sort(key=lambda l: (not l["prioritario"], l["prazo_dt"] or datetime.max))
+    if cfg.get("somente_me_epp", True):
+        for l in lics:                        # mostra so os itens que MEI disputa
+            l["itens_interesse"] = [i for i in l["itens_interesse"] if i.get("beneficio") in (1, 3)]
     a_notificar = [l for l in lics if l["chave"] not in avisados]
+
+    # ---- referencia de preco: coleta precos pagos em licitacoes encerradas e compara item a item
+    precos = Precos(PRECOS)
+    prog.mostrar("3/4 Juntando preços pagos em licitações passadas...", forcar=True)
+    precos.coletar(cfg["buscas"], baixar_json, LIM_BUSCA, LIM_ITENS, API_BUSCA, API_ITENS, log,
+                   minutos=cfg.get("minutos_precos", 15))
+    precos.gravar()
+    for l in a_notificar:
+        for i in l["itens_interesse"]:
+            i["pago_antes"], i["pago_n"] = precos.referencia(i["descricao"], i["categorias"], i["unidade"])
 
     # ---- 4. relatorio e avisos
     log("Etapa 4/4: relatório e avisos")

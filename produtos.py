@@ -174,14 +174,40 @@ def categorias_do_texto(texto):
     return achou
 
 
+_ROTULOS = re.compile(r"^\s*(c[oó]digo[^:\n]*:\s*\S+\s*)?(especifica[cç][aã]o\s*:\s*)?", re.I)
+
+
+def categorias_do_item(texto, ate=40):
+    """Para um ITEM de edital: so vale a categoria que aparece logo no comeco da descricao
+    (o produto em si). Evita "mesa ... sem porta-teclado" ou "sanduicheira ... lampada piloto"."""
+    texto = (texto or "").strip()
+    inteiro = categorias_do_texto(texto)
+    if not inteiro:
+        return []
+    t = normalizar(_ROTULOS.sub("", texto))
+    cedo = []
+    for nome in inteiro:
+        posicoes = [m.start() for p in _COMPILADO[nome][0] for m in [p.search(t)] if m]
+        if posicoes and min(posicoes) <= ate:
+            cedo.append(nome)
+    return cedo
+
+
 # Muda sozinha quando a lista acima muda: o robo entao reconfere os editais ja vistos.
-REVISAO_LOGICA = 1
+REVISAO_LOGICA = 2
 VERSAO_REGRAS = hashlib.md5(
     json.dumps([REVISAO_LOGICA, CATEGORIAS, sorted(PECAS)], sort_keys=True).encode()).hexdigest()[:10]
 
 
 if __name__ == "__main__":
     # Teste das regras: rode "python3 produtos.py" depois de mudar a lista. Tudo tem que dar OK.
+    for d, esperado in [("Mesa de escritorio com gaveteiro, sem porta teclado, chapa MDP", []),
+                        ("Sanduicheira 800W antiaderente, lampada piloto, guarda fio", []),
+                        ("Autoclave horizontal digital, painel digital em teclado de membrana", []),
+                        ("Codigo GHC: 27019\nEspecificacao: CAIXA DE SOM P/COMPUTADOR 3W RMS USB", ["Caixa de som"]),
+                        ("Teclado USB ABNT2 preto", ["Teclado"])]:
+        obtido = categorias_do_item(d)
+        print(("OK  " if set(obtido) >= set(esperado) and (esperado or not obtido) else "FALHOU ") + d[:50], obtido)
     CASOS = [  # (descricao do item, categorias esperadas)
         ("Notebook 15,6 Intel Core i5, 8GB, SSD 256GB, com suporte a Wi-Fi 6", ["Notebook"]),
         ("Monitor LED 24 polegadas com suporte de altura ajustavel", ["Monitor"]),

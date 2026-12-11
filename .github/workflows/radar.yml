@@ -36,9 +36,11 @@ jobs:
       - name: Recuperar as análises anteriores
         uses: actions/cache/restore@v6
         with:
-          path: dados/base.json
-          key: radar-base-${{ github.run_id }}
-          restore-keys: radar-base-
+          path: |
+            dados/base.json
+            dados/precos.json
+          key: radar-dados-${{ github.run_id }}
+          restore-keys: radar-dados-
 
       - name: Rodar o radar
         id: radar
@@ -58,8 +60,10 @@ jobs:
         if: always() && steps.radar.outputs.rodou == 'true'
         uses: actions/cache/save@v6
         with:
-          path: dados/base.json
-          key: radar-base-${{ github.run_id }}
+          path: |
+            dados/base.json
+            dados/precos.json
+          key: radar-dados-${{ github.run_id }}
 
       - name: Guardar no repositório os avisos já enviados
         if: always() && steps.radar.outputs.rodou == 'true'
