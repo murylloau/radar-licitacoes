@@ -106,15 +106,15 @@ pendente = ler(PENDENTE)
 if any(p == ANALISAR or p.startswith("/analisar") for p in pedidos):
     PENDENTE.parent.mkdir(exist_ok=True)
     PENDENTE.write_text(json.dumps({"aguardando_link": True}), encoding="utf-8")
-    responder("🧮 <b>Analisar licitação</b>\\nEnvie agora o link público da licitação no PNCP. Vou listar os itens, o preço unitário estimado no edital e a mediana paga em compras públicas anteriores, quando houver histórico comparável.")
+    responder("🧮 <b>Analisar licitação</b>\nEnvie agora o link público da licitação no PNCP. Vou listar os itens, o preço unitário estimado no edital e a mediana paga em compras públicas anteriores, quando houver histórico comparável.")
 elif pendente.get("aguardando_link") and pedidos:
-    link = next((p.strip() for p in reversed(pedidos) if "pncp.gov.br" in p or re.search(r"\\d{14}\\D+\\d{4}\\D+\\d+", p)), None)
+    link = next((p.strip() for p in reversed(pedidos) if "pncp.gov.br" in p or re.search(r"\d{14}\D+\d{4}\D+\d+", p)), None)
     if link:
         try:
             from analisar_licitacao import analisar
             responder(analisar(link, DADOS / "precos.json"))
         except Exception as e:
-            responder("⚠️ Não consegui concluir a análise: " + str(e)[:700] + "\\nConfira o link e tente novamente.")
+            responder("⚠️ Não consegui concluir a análise: " + str(e)[:700] + "\nConfira o link e tente novamente.")
         PENDENTE.write_text(json.dumps({"aguardando_link": False}), encoding="utf-8")
     else:
         responder("Ainda estou aguardando o link do PNCP. Envie o endereço completo da licitação.")
