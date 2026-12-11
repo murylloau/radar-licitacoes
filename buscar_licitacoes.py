@@ -23,6 +23,7 @@ import csv
 import html
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -637,6 +638,9 @@ def main():
         for k, v in base.items():
             if k not in selecionados and v["analise"]["relevante"] and v.get("edital"):
                 selecionados[k] = v["edital"]
+    # So licitacoes online: tira as presenciais (precisa ir pessoalmente) e os leiloes (o governo vendendo)
+    selecionados = {k: c for k, c in selecionados.items()
+                    if not re.search(r"presencial|leil", c.get("modalidade") or "", re.I)}
     selecionados = {k: c for k, c in selecionados.items()
                     if not data(base[k]["analise"].get("encerramento") or c["prazo"])
                     or data(base[k]["analise"].get("encerramento") or c["prazo"]) >= agora}
