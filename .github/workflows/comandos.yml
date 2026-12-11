@@ -19,6 +19,12 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: Recuperar preços históricos
+        uses: actions/cache/restore@v6
+        with:
+          path: dados/precos.json
+          key: radar-dados-${{ github.run_id }}
+          restore-keys: radar-dados-
       - name: Conferir o botão
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
