@@ -2,59 +2,43 @@ RADAR DE LICITAÇÕES DE INFORMÁTICA — GUIA RÁPIDO
 ================================================
 
 O QUE ELE FAZ
-- Procura no PNCP (portal oficial do governo) licitações ABERTAS no Brasil inteiro que
-  compram: computador, notebook, monitor, teclado, mouse, mousepad, caixa de som, SSD/HD,
+- Procura no PNCP (portal oficial do governo) licitações ABERTAS e ONLINE no Brasil inteiro
+  que compram: computador, notebook, monitor, teclado, mouse, mousepad, caixa de som, SSD/HD,
   memória, processador, placa-mãe, placa de vídeo, fonte, gabinete, cabos, adaptadores,
-  periféricos e acessórios de informática, rede (só switch, roteador e cabo de rede),
-  impressora, tablet, projetor/datashow e lâmpadas. (Toner, cartucho e papel NÃO entram.)
-  (Teclado/mouse sem fio, monitor de qualquer tamanho etc. já entram automaticamente.)
-- Confere ITEM POR ITEM de cada edital. Não avisa "monitor cardíaco", "teclado musical"
-  nem serviço de manutenção.
-- Avisa no Telegram com: órgão, cidade/UF, objeto, itens com quantidade e valor, valor
-  estimado, datas, modalidade, número do processo e link do edital.
-- Goiás vem primeiro, com ⭐.
+  periféricos e acessórios, rede (só switch, roteador e cabo de rede), impressora, tablet,
+  projetor/datashow e lâmpadas. (Toner, cartucho, papel, aluguel e fibra óptica NÃO entram.)
+- Licitação presencial e leilão NÃO entram (só as que dá para participar pela internet).
+- Confere ITEM POR ITEM de cada edital (não avisa "monitor cardíaco", "teclado musical"...).
 - NUNCA envia proposta nem participa de nada. Só pesquisa e avisa.
-- Roda sozinho 1 vez por dia, de segunda a sexta: na primeira hora (das 7h às 22h) em que
-  o Compaq estiver ligado e com internet. Não precisa abrir nada. É tudo gratuito.
-  Se falhar (sem internet, PNCP fora do ar), tenta de novo na hora seguinte.
+
+ONDE ELE RODA
+- Na nuvem do GitHub (repositório murylloau/radar-licitacoes). NÃO precisa do notebook ligado.
+- Grátis: o repositório é público, então os minutos do GitHub são ilimitados.
+  (O código do bot e o seu chat ficam guardados como segredos, ninguém vê.)
+- Sozinho, 1 vez por dia, de segunda a sexta, por volta das 7h. Se o PNCP falhar,
+  tenta de novo às 10h e às 13h.
+
+NO TELEGRAM (@RadarLicitacoesBrasilBot)
+- Cada licitação de Goiás chega numa mensagem com ⭐: órgão, cidade, produtos e quantidade,
+  data de início, data de encerramento e link. Embaixo: 🏆 Ganhei / ❌ Perdi para marcar.
+- As do resto do Brasil chegam num resumo diário + arquivo do relatório (abra no navegador).
+- Durante a busca aparece uma "tela de carregamento" que vai se atualizando.
+- Botões fixos embaixo da conversa (respondem em até ~10 minutos):
+    🔎 Buscar licitações ... faz uma busca na hora
+    📊 Histórico ........... em aberto, encerradas, ganhas e perdidas
 
 COMO SABER SE ESTÁ FUNCIONANDO
-- Todo dia útil chega pelo menos 1 mensagem no Telegram: uma licitação nova ou o aviso
-  "🟢 Radar rodou hoje".
-- Passou um dia útil inteiro sem NENHUMA mensagem? O Compaq ficou desligado, sem internet,
-  ou deu algum erro. Veja a pasta logs/ ou peça ajuda ao Claude.
+- Todo dia útil chega pelo menos 1 mensagem: uma licitação nova ou "🟢 Radar rodou hoje".
+- Um dia útil inteiro sem NENHUMA mensagem? Veja em github.com/murylloau/radar-licitacoes,
+  aba "Actions" (bolinha vermelha = erro) ou peça ajuda ao Claude.
 
+MUDAR O QUE ELE PROCURA
+- Estado em destaque / termos de busca: arquivo config.json (no GitHub dá para editar pelo
+  lápis ✏️ e "Commit changes"). Ex.: "estados_prioritarios": ["GO", "DF"]
+- Produtos (sinônimos e o que é descartado): peça ao Claude, ex.: "Cláudio, coloca X no radar"
+  ou "está vindo aviso de Y que não quero".
 
-👀 PARA VER (pode abrir à vontade, não estraga nada)
-   relatorio.html ... dois cliques: abre no navegador a lista de TODAS as licitações
-                      abertas, com filtro por estado e busca por cidade/produto.
-   relatorio.csv .... a mesma lista, para abrir no Excel / LibreOffice.
-   logs/ ............ o "diário" do robô. Cada execução escreve ali o que fez.
-
-🟢 PODE MEXER (com cuidado)
-   config.json ...... o que pesquisar e qual estado vem em destaque. Exemplos:
-                        destacar Goiás e DF ......  "estados_prioritarios": ["GO", "DF"],
-                        buscar SÓ em Goiás .......  "estados": ["GO"],
-                        Brasil inteiro (atual) ...  "estados": [],
-                      Cada termo vai entre aspas e separado por vírgula.
-                      DICA: antes de mexer, faça uma cópia (config.json.bak).
-                      Se quebrar, o robô escreve "ERRO: o config.json..." no log.
-
-🟡 SÓ COM AJUDA DO CLAUDE
-   produtos.py ...... a lista de sinônimos e o que é descartado. É fácil quebrar.
-                      Peça assim: "Claude, coloca impressora no radar" ou
-                      "Claude, parou de chegar aviso de X" / "está vindo aviso de Y que não quero".
-
-🔴 NÃO MEXA
-   buscar_licitacoes.py ... o robô em si.
-   rodar.sh ............... o que o agendador automático chama.
-   dados/ ................. a memória do robô (o que já foi avisado).
-                            Se apagar, ele manda de novo tudo o que já mandou.
-   telegram.json .......... a senha do seu bot. Não mostre nem mande para ninguém.
-
-
-COMANDOS ÚTEIS (no terminal)
-   Rodar agora, na mão ............. cd ~/licitacoes && ./rodar.sh
-   Ver o que o robô fez por último . tail -30 ~/licitacoes/logs/radar-*.log
-   Conectar / trocar o Telegram .... cd ~/licitacoes && python3 configurar_telegram.py
-   Ver os horários agendados ....... crontab -l
+NÃO MEXA
+- buscar_licitacoes.py, comandos.py, produtos.py, .github/ (o robô em si)
+- dados/ (a memória: o que já foi avisado e o histórico)
+- telegram.json (só no notebook: a senha do bot. Nunca mostre nem mande para ninguém.)
