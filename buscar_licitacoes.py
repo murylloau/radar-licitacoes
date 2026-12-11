@@ -413,6 +413,39 @@ def enviar_telegram(tg, texto):
     return False
 
 
+class Progresso:
+    """Uma mensagem no Telegram que vai sendo atualizada como tela de carregamento."""
+    def __init__(self, tg):
+        self.tg, self.id, self.ultima = tg, None, 0
+        self.inicio = time.monotonic()
+
+    def _chamar(self, metodo, dados):
+        try:
+            corpo = urllib.parse.urlencode(dados).encode()
+            with urllib.request.urlopen(f"https://api.telegram.org/bot{self.tg['token']}/{metodo}", corpo, timeout=20) as r:
+                return json.loads(r.read()).get("result")
+        except Exception:  # noqa: BLE001  (progresso nunca derruba a busca)
+            return None
+
+    def mostrar(self, etapa, feito=None, total=None, extra="", forcar=False):
+        if not self.tg or (not forcar and time.monotonic() - self.ultima < 20):
+            return
+        self.ultima = time.monotonic()
+        linhas = ["🔎 <b>Radar buscando licitações...</b>", "", etapa]
+        if feito is not None and total:
+            pct = int(feito * 100 / total)
+            linhas.append(f"{'▓' * (pct // 10)}{'░' * (10 - pct // 10)} {pct}%  ({feito}/{total})")
+        if extra:
+            linhas.append(extra)
+        linhas.append(f"\n⏱ {int((time.monotonic() - self.inicio) // 60)} min rodando")
+        dados = {"chat_id": self.tg["chat_id"], "text": "\n".join(linhas), "parse_mode": "HTML"}
+        if self.id is None:
+            r = self._chamar("sendMessage", dados)
+            self.id = r and r.get("message_id")
+        else:
+            self._chamar("editMessageText", {**dados, "message_id": self.id})
+
+
 def enviar_documento(tg, caminho, nome, legenda):
     """Manda um arquivo (o relatorio) no Telegram; no celular ele abre no navegador."""
     if not caminho.exists() or caminho.stat().st_size > 45 * 1024 * 1024:
@@ -557,6 +590,9 @@ def main():
         if v.pop("notificado", False):
             avisados.setdefault(k, v["analise"].get("encerramento"))
 
+    prog = Progresso(None if sem_telegram else config_telegram())
+    prog.mostrar("1/4 Pesquisando editais abertos no PNCP...", forcar=True)
+
     # ---- 1. busca
     log("Etapa 1/4: pesquisando editais abertos no PNCP...")
     candidatos, falhas = coletar_candidatos(cfg, agora)
@@ -566,6 +602,7 @@ def main():
     pendentes = [c for k, c in candidatos.items() if k not in base or precisa_reanalisar(base[k], c["objeto"])]
     log(f"Etapa 2/4: conferindo os itens de {len(pendentes)} editais (novos ou afetados por mudança na lista de produtos)...")
     feitos = relevantes = 0
+    prog.mostrar(f"2/4 Conferindo itens: {len(candidatos)} editais encontrados", 0, len(pendentes), forcar=True)
     inicio = time.monotonic()
 
     def tarefa(c):
@@ -587,6 +624,8 @@ def main():
                                     "visto": antigo["visto"] if antigo else agora.date().isoformat(),
                                     "edital": c if a["relevante"] else None}
                 relevantes += a["relevante"]
+            prog.mostrar("2/4 Conferindo os itens dos editais", feitos, len(pendentes),
+                         f"💻 {relevantes} com informática")
             if feitos % 200 == 0:
                 faltam = (len(pendentes) - feitos) / (feitos / (time.monotonic() - inicio)) / 60
                 log(f"  {feitos}/{len(pendentes)} conferidos, {relevantes} com informática (faltam ~{faltam:.0f} min)")
@@ -615,6 +654,7 @@ def main():
     falta.sort(key=lambda k: (k in avisados, selecionados[k]["uf"] not in prioritarios,
                               selecionados[k]["prazo"] or "9999"))
     log(f"Etapa 3/4: buscando processo e plataforma de {len(falta)} licitações (máx. {TEMPO_MAX_DETALHES // 60} min)...")
+    prog.mostrar("3/4 Buscando processo e plataforma", 0, len(falta), forcar=True)
     limite, completados = time.monotonic() + TEMPO_MAX_DETALHES, 0
     for k in falta:
         if time.monotonic() > limite:
@@ -622,6 +662,7 @@ def main():
         try:
             completar_detalhe(selecionados[k], base[k]["analise"])
             completados += 1
+            prog.mostrar("3/4 Buscando processo e plataforma", completados, len(falta))
         except RuntimeError:
             pass
     gravar_json(BASE, base, compacto=True)
@@ -633,6 +674,7 @@ def main():
 
     # ---- 4. relatorio e avisos
     log("Etapa 4/4: relatório e avisos")
+    prog.mostrar(f"✅ Busca concluída: {len(lics)} licitações de informática abertas. Enviando avisos...", forcar=True)
     REL_HTML.write_text(gerar_html(lics, agora, {l["chave"] for l in a_notificar}, falhas), encoding="utf-8")
     gerar_csv(lics)
 
