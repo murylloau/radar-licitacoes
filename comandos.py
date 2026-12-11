@@ -5,6 +5,7 @@
 import html
 import json
 import os
+import re
 import subprocess
 import urllib.parse
 import urllib.request
@@ -13,7 +14,8 @@ from pathlib import Path
 
 TOKEN, CHAT = os.environ["TELEGRAM_TOKEN"], str(os.environ["TELEGRAM_CHAT_ID"])
 DADOS = Path(__file__).resolve().parent / "dados"
-HISTORICO, RESULTADOS = DADOS / "historico.json", DADOS / "resultados.json"\nPENDENTE = DADOS / "analise_pendente.json"
+HISTORICO, RESULTADOS = DADOS / "historico.json", DADOS / "resultados.json"
+PENDENTE = DADOS / "analise_pendente.json"
 BUSCAR, HIST, ANALISAR = "🔎 Buscar licitações", "📊 Histórico", "🧮 Analisar licitação"
 PAINEL = "https://murylloau.github.io/radar-licitacoes/"
 TECLADO = json.dumps({"keyboard": [[{"text": "📋 Painel", "web_app": {"url": PAINEL}}], [{"text": BUSCAR}, {"text": HIST}], [{"text": ANALISAR}]],
