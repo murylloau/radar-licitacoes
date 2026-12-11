@@ -496,60 +496,59 @@ def resumo_brasil(novas):
 
 # ------------------------------------------------------------------ relatorio
 def gerar_html(lics, agora, novos, falhas):
-    ufs = sorted({l["uf"] for l in lics})
-    linhas = []
+    """Painel facil de ler (celular e computador): um cartao por licitacao, com preco por item."""
+    e = html.escape
+    cartoes = []
     for l in lics:
-        itens = "".join(
-            f"<li>{html.escape(i['descricao'][:120])} — <b>{qtd(i['quantidade'])} {html.escape(i['unidade'])}</b> — {texto_valor_item(i)}</li>"
-            for i in l["itens_interesse"][:15])
-        if len(l["itens_interesse"]) > 15:
-            itens += f"<li>… e mais {len(l['itens_interesse']) - 15}</li>"
-        if not itens:
-            itens = "<li><i>lista de itens não publicada (identificado pelo objeto)</i></li>"
-        estrela = "⭐ " if l["prioritario"] else ""
-        novo = '<span class="novo">NOVO</span> ' if l["chave"] in novos else ""
-        cls = " urg" if l["dias"] is not None and l["dias"] <= 3 else ""
-        plataforma = f'<br><a href="{html.escape(l["plataforma"])}" target="_blank">Plataforma</a>' if l.get("plataforma") else ""
-        linhas.append(f"""<tr data-uf="{l['uf']}" class="{'nv' if novo else ''}">
-<td class="pz{cls}"><b>{l['prazo_txt']}</b><br><small>{l['dias_txt']}</small></td>
-<td><b>{estrela}{l['uf']}</b><br><small>{html.escape(l['municipio'])}</small></td>
-<td><b>{html.escape(l['orgao'])}</b><br><small>{html.escape(l['modalidade'])} · Compra {html.escape(str(l['numero_compra']))}/{l['ano']} · Proc. {html.escape(l['processo_txt'])}</small></td>
-<td>{novo}<span class="cat">{html.escape(', '.join(l['categorias']))}</span><br>{html.escape(l['objeto_completo'][:400])}
-<details><summary>Itens de interesse ({len(l['itens_interesse'])})</summary><ul>{itens}</ul></details></td>
-<td>{html.escape(texto_valor_total(l))}</td>
-<td><a href="{l['link']}" target="_blank">Edital PNCP</a>{plataforma}</td></tr>""")
-    opcoes = "".join(f'<option value="{u}">{u}</option>' for u in ufs)
-    aviso = (f'<div class="av">Atenção: o PNCP falhou nas buscas {html.escape(", ".join(falhas))}. '
-             f'A lista pode estar incompleta; a próxima execução completa.</div>') if falhas else ""
+        linhas = []
+        for i in l["itens_interesse"][:20]:
+            maximo = "sigiloso" if i.get("sigiloso") else (reais(i.get("valor_unit")) or "—")
+            pago = f"{reais(i['pago_antes'])}<small> ({i['pago_n']})</small>" if i.get("pago_antes") else "—"
+            linhas.append(f"<tr><td>{e(i['descricao'][:110])}</td><td class=n>{qtd(i['quantidade'])} {e(i['unidade'][:6])}</td>"
+                          f"<td class=n><b>{maximo}</b></td><td class=n>{pago}</td></tr>")
+        if len(l["itens_interesse"]) > 20:
+            linhas.append(f"<tr><td colspan=4><small>… e mais {len(l['itens_interesse']) - 20} itens</small></td></tr>")
+        dias = l["dias"]
+        cor = "ur" if dias is not None and dias <= 3 else "ok"
+        tabela = (f"<table><tr><th>Produto</th><th>Qtd</th><th>Máx. edital</th><th>Pago antes</th></tr>{''.join(linhas)}</table>"
+                  if linhas else f"<p>{e(l['objeto_completo'][:300])}</p>")
+        cartoes.append(f"""<article data-uf="{l['uf']}" data-d="{dias if dias is not None else 999}" class="{'go' if l['prioritario'] else ''}{' nv' if l['chave'] in novos else ''}">
+<div class=top><span class="pz {cor}">⏰ {l['dias_txt'] or 'prazo ?'}</span>{'<span class=novo>NOVO</span>' if l['chave'] in novos else ''}</div>
+<h2>{'⭐ ' if l['prioritario'] else ''}{e(l['orgao'])}</h2>
+<div class=mu>📍 {e(l['municipio'])}/{l['uf']} · 📅 {l['abertura_txt']} até <b>{l['prazo_txt']}</b></div>
+{tabela}
+<a class=bt href="{l['link']}" target="_blank">Abrir licitação</a></article>""")
+    aviso = f'<p class=av>⚠️ O PNCP falhou em algumas buscas; a lista pode estar incompleta.</p>' if falhas else ""
     return f"""<!doctype html><html lang="pt-br"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar de Licitações</title>
 <style>
-:root{{--bg:#f5f6f8;--cd:#fff;--tx:#1b2230;--mu:#667085;--bd:#e3e6eb;--ac:#1a56db;--nv:#0e9f6e;--ur:#c81e1e;--ct:#7e3af2;--aw:#fdf6b2}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#101318;--cd:#191e25;--tx:#e6e9ee;--mu:#98a2b3;--bd:#2a313b;--ac:#76a9fa;--nv:#31c48d;--ur:#f98080;--ct:#ac94fa;--aw:#423a0f}}}}
-body{{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}}
-header,.bar,.wr{{max-width:1400px;margin:auto;padding-left:16px;padding-right:16px}}
-header{{padding-top:20px}} h1{{margin:0 0 4px;font-size:22px}} .mu,small{{color:var(--mu)}}
-.av{{background:var(--aw);padding:8px 12px;border-radius:8px;margin-top:8px}}
-.bar{{display:flex;gap:8px;flex-wrap:wrap;margin:10px auto}}
-input,select{{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--tx);font:inherit}}
-input{{flex:1;min-width:200px}} .wr{{overflow-x:auto;padding-bottom:40px}}
-table{{width:100%;border-collapse:collapse;background:var(--cd);border:1px solid var(--bd)}}
-th,td{{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top;text-align:left}}
-th{{font-size:12px;text-transform:uppercase;color:var(--mu);position:sticky;top:0;background:var(--cd)}}
-.pz{{white-space:nowrap}} .urg b{{color:var(--ur)}} .cat{{color:var(--ct);font-weight:600;font-size:12px}}
-.novo{{background:var(--nv);color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px}}
-a{{color:var(--ac)}} summary{{cursor:pointer;color:var(--ac);margin-top:4px}} ul{{margin:4px 0;padding-left:18px}}
-</style></head><body>
-<header><h1>Radar de Licitações de Informática</h1>
-<div class="mu">Atualizado em {agora:%d/%m/%Y %H:%M} · <b>{len(lics)}</b> licitações abertas com itens de informática · <b>{len(novos)}</b> novas nesta execução · Brasil inteiro, Goiás em destaque · Fonte: PNCP</div>{aviso}</header>
-<div class="bar"><input id="q" placeholder="Filtrar: cidade, órgão, produto..."><select id="uf"><option value="">Todos os estados</option>{opcoes}</select>
-<select id="so"><option value="">Todas</option><option value="nv">Só as novas</option></select></div>
-<div class="wr"><table><thead><tr><th>Prazo propostas</th><th>Local</th><th>Órgão</th><th>Objeto / itens</th><th>Valor estimado</th><th>Links</th></tr></thead>
-<tbody id="tb">{''.join(linhas)}</tbody></table><p class="mu" id="ct"></p></div>
+:root{{--bg:#f3f4f6;--cd:#fff;--tx:#111827;--mu:#6b7280;--bd:#e5e7eb;--ac:#2563eb;--ur:#dc2626;--ok:#059669;--hl:#fef3c7}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#0f1115;--cd:#1a1d23;--tx:#e5e7eb;--mu:#9ca3af;--bd:#2d323b;--ac:#60a5fa;--ur:#f87171;--ok:#34d399;--hl:#3b3212}}}}
+*{{box-sizing:border-box}} body{{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}}
+.wr{{max-width:900px;margin:auto;padding:16px}} h1{{font-size:20px;margin:0 0 2px}} .mu,small{{color:var(--mu)}}
+.f{{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}}
+.f button{{border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}}
+.f button.on{{background:var(--ac);border-color:var(--ac);color:#fff}} .f input{{flex:1 1 100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit}}
+article{{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px}}
+article.go{{border-left:5px solid #f59e0b}} h2{{font-size:16px;margin:6px 0 2px}}
+.top{{display:flex;gap:8px;align-items:center}} .pz{{font-weight:700;font-size:13px}} .pz.ur{{color:var(--ur)}} .pz.ok{{color:var(--ok)}}
+.novo{{background:var(--ok);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}}
+table{{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}} th{{text-align:left;font-size:11px;text-transform:uppercase;color:var(--mu);border-bottom:1px solid var(--bd);padding:4px}}
+td{{padding:6px 4px;border-bottom:1px solid var(--bd);vertical-align:top}} td.n{{white-space:nowrap;text-align:right}} th:not(:first-child){{text-align:right}}
+.bt{{display:block;text-align:center;background:var(--ac);color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-weight:600}}
+.av{{background:var(--hl);padding:8px 12px;border-radius:8px}}
+@media (max-width:560px){{table,tbody,tr{{display:block}} tr:first-child{{display:none}} tr{{padding:6px 0;border-bottom:1px solid var(--bd)}} td{{display:inline-block;border:0;padding:1px 6px 1px 0}} td:first-child{{display:block;font-weight:600}} td.n:nth-child(3)::before{{content:"Máx: "}} td.n:nth-child(4)::before{{content:"Pago antes: "}}}}
+</style></head><body><div class=wr>
+<h1>📋 Radar de Licitações</h1>
+<div class=mu>Atualizado {agora:%d/%m/%Y %H:%M} · só online e com itens para ME/EPP (MEI) · <b>Máx.</b> = teto do edital · <b>Pago antes</b> = preço que ganhou em licitações parecidas</div>{aviso}
+<div class=f><button data-v=go class=on>⭐ Goiás</button><button data-v=br>Brasil</button><button data-v=ur>⏰ Até 3 dias</button><button data-v=nv>Novas</button>
+<input id=q placeholder="Buscar produto, cidade ou órgão..."></div>
+<p class=mu id=ct></p>{''.join(cartoes)}</div>
 <script>
-const q=document.getElementById('q'),uf=document.getElementById('uf'),so=document.getElementById('so'),rs=[...document.querySelectorAll('#tb tr')];
-function f(){{const t=q.value.toLowerCase();let n=0;rs.forEach(r=>{{const ok=(!uf.value||r.dataset.uf===uf.value)&&(!so.value||r.classList.contains('nv'))&&(!t||r.textContent.toLowerCase().includes(t));r.style.display=ok?'':'none';n+=ok}});document.getElementById('ct').textContent=n+' mostrando'}}
-[q,uf,so].forEach(e=>e.addEventListener('input',f));f();
+const bs=[...document.querySelectorAll('.f button')],q=document.getElementById('q'),cs=[...document.querySelectorAll('article')];let m='go',x={{ur:0,nv:0}};
+bs.forEach(b=>b.onclick=()=>{{const v=b.dataset.v;if(v==='go'||v==='br'){{m=v;bs.slice(0,2).forEach(o=>o.classList.toggle('on',o===b))}}else{{x[v]^=1;b.classList.toggle('on')}}f()}});
+function f(){{const t=q.value.toLowerCase();let n=0;cs.forEach(c=>{{const ok=(m==='br'||c.classList.contains('go'))&&(!x.ur||+c.dataset.d<=3)&&(!x.nv||c.classList.contains('nv'))&&(!t||c.textContent.toLowerCase().includes(t));c.style.display=ok?'':'none';n+=ok}});document.getElementById('ct').textContent=n+' licitações'}}
+q.oninput=f;f();
 </script></body></html>"""
 
 
@@ -689,7 +688,7 @@ def main():
     precos.coletar(cfg["buscas"], baixar_json, LIM_BUSCA, LIM_ITENS, API_BUSCA, API_ITENS, log,
                    minutos=cfg.get("minutos_precos", 15))
     precos.gravar()
-    for l in a_notificar:
+    for l in lics:
         for i in l["itens_interesse"]:
             i["pago_antes"], i["pago_n"] = precos.referencia(i["descricao"], i["categorias"], i["unidade"])
 
