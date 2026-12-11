@@ -16,6 +16,8 @@ on:
         default: true
 
 permissions:
+  pages: write               # para publicar o painel (site)
+  id-token: write
   contents: write             # para guardar no repositório quais avisos já foram enviados
 
 concurrency:
@@ -25,6 +27,8 @@ concurrency:
 jobs:
   radar:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
     timeout-minutes: 150
     env:
       TZ: America/Sao_Paulo
@@ -86,3 +90,18 @@ jobs:
             relatorio.csv
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Preparar o painel (site)
+        id: painel
+        if: always() && hashFiles('relatorio.html') != ''
+        run: mkdir -p _site && cp relatorio.html _site/index.html
+
+      - name: Enviar o painel
+        if: always() && steps.painel.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publicar o painel
+        if: always() && steps.painel.outcome == 'success'
+        uses: actions/deploy-pages@v4

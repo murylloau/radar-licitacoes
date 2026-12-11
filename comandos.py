@@ -15,7 +15,9 @@ TOKEN, CHAT = os.environ["TELEGRAM_TOKEN"], str(os.environ["TELEGRAM_CHAT_ID"])
 DADOS = Path(__file__).resolve().parent / "dados"
 HISTORICO, RESULTADOS = DADOS / "historico.json", DADOS / "resultados.json"
 BUSCAR, HIST = "🔎 Buscar licitações", "📊 Histórico"
-TECLADO = json.dumps({"keyboard": [[{"text": BUSCAR}, {"text": HIST}]], "resize_keyboard": True, "is_persistent": True})
+PAINEL = "https://murylloau.github.io/radar-licitacoes/"
+TECLADO = json.dumps({"keyboard": [[{"text": "📋 Painel", "web_app": {"url": PAINEL}}], [{"text": BUSCAR}, {"text": HIST}]],
+                      "resize_keyboard": True, "is_persistent": True})
 
 
 def tg(metodo, **dados):
