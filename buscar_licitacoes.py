@@ -365,31 +365,20 @@ def texto_valor_total(l):
 # ------------------------------------------------------------------ telegram
 def mensagem_telegram(l):
     e = html.escape
-    cab = f"⭐ <b>{UF_NOME.get(l['uf'], l['uf'])}</b> ⭐\n" if l["prioritario"] else ""
-    linhas = [
-        cab + f"🔔 <b>Licitação de informática</b> — {e(', '.join(l['categorias']))}",
-        f"🏛 <b>{e(l['orgao'])}</b>",
-        f"📍 {e(l['municipio'])} / {e(l['uf'])}",
-        f"📦 <b>Objeto:</b> {e(l['objeto_completo'][:700])}{'…' if len(l['objeto_completo']) > 700 else ''}",
-    ]
+    cab = "⭐ " if l["prioritario"] else ""
+    linhas = [cab + f"🏛 <b>{e(l['orgao'])}</b>", f"📍 {e(l['municipio'])} / {e(l['uf'])}", "🛒 <b>Produtos:</b>"]
     if l["itens_interesse"]:
-        linhas.append(f"🛒 <b>Itens de interesse</b> ({len(l['itens_interesse'])} de {l['total_itens_edital']}):")
-        for i in l["itens_interesse"][:12]:
-            linhas.append(f"  • {e(i['descricao'][:90])} — <b>{qtd(i['quantidade'])} {e(i['unidade'])}</b> — {texto_valor_item(i)}")
-        if len(l["itens_interesse"]) > 12:
-            linhas.append(f"  … e mais {len(l['itens_interesse']) - 12} itens (ver edital)")
+        for i in l["itens_interesse"][:8]:
+            linhas.append(f"  • {e(i['descricao'][:70])} — {qtd(i['quantidade'])} {e(i['unidade'])}")
+        if len(l["itens_interesse"]) > 8:
+            linhas.append(f"  … e mais {len(l['itens_interesse']) - 8} itens")
     else:
-        linhas.append("🛒 Itens: lista de itens não publicada no PNCP (identificado pelo objeto)")
+        linhas.append(f"  {e(l['objeto_completo'][:200])}")
     linhas += [
-        f"💰 <b>Valor estimado:</b> {texto_valor_total(l)}",
-        f"📅 <b>Abertura propostas:</b> {l['abertura_txt']}",
-        f"⏰ <b>Prazo final propostas:</b> {l['prazo_txt']} ({l['dias_txt']})",
-        f"⚖️ <b>Modalidade:</b> {e(l['modalidade'])}{' (Registro de Preços)' if l.get('srp') else ''}",
-        f"📄 <b>Compra nº</b> {e(str(l['numero_compra']))}/{l['ano']} | <b>Processo:</b> {e(l['processo_txt'])}",
-        f"🔗 <a href=\"{l['link']}\">Ver edital no PNCP</a>",
+        f"📅 <b>Início:</b> {l['abertura_txt']}",
+        f"⏰ <b>Encerra:</b> {l['prazo_txt']} ({l['dias_txt']})",
+        f"🔗 <a href=\"{l['link']}\">Ver licitação</a>",
     ]
-    if l.get("plataforma"):
-        linhas.append(f"🖥 <a href=\"{e(l['plataforma'])}\">Plataforma da disputa</a>")
     return "\n".join(linhas)
 
 
