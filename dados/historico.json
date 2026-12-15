@@ -101,6 +101,75 @@
   "prazo_txt": "17/12/2026 07:59",
   "produtos": "CAIXA DE SOM ATIVA,  POTÊNCIA  DE SAÍDA:, IMPRESSORA COLORIDA ECO TANK MULTIFUNCIO, NOTEBOOK, DE 14 POLEGADAS COM WINDOS, 11"
  },
+ "01067479000146-1-000004/2027": {
+  "avisado": "2026-12-15",
+  "inicio": "15/12/2026 08:00",
+  "itens": [
+   [
+    "Notebook tela: superior a 14, interatividade da tela: sem interatividade, memória ram: sup",
+    3.0,
+    "Unidade",
+    4923.84,
+    7399.0
+   ],
+   [
+    "Tablet tela: superior a 10, memória ram: mínimo 8, armazenamento interno: superior a 32, a",
+    2.0,
+    "Unidade",
+    1849.33,
+    2500.0
+   ],
+   [
+    "Projetor Multimídia tipo lâmpada: led, voltagem: bivolt, quantidade entradas vídeo: 4, tip",
+    1.0,
+    "Unidade",
+    4618.0,
+    3763.69
+   ],
+   [
+    "Caixa Acústica tipo: amplificada de duas vias com 15\", potência: 1.000, resposta freqüênci",
+    2.0,
+    "Unidade",
+    1629.24,
+    null
+   ],
+   [
+    "Filmadora/Monitor Portátil tipo zoom: óptico / digital, amplitude zoom digital: mínimo 350",
+    3.0,
+    "Unidade",
+    5049.37,
+    null
+   ],
+   [
+    "Impressora Multifuncional tipo impressão: jato tinta, resolução impressão: 4800 x 1200, te",
+    2.0,
+    "Unidade",
+    2791.0,
+    2521.0
+   ],
+   [
+    "Estabilizador Tensão capacidade: 600, tensão alimentação entrada: 115/220, tipo: nobreak, ",
+    2.0,
+    "Unidade",
+    439.44,
+    479.995
+   ],
+   [
+    "Estabilizador Tensão capacidade: 600, tensão alimentação entrada: 115/220, tipo: nobreak, ",
+    5.0,
+    "Unidade",
+    182.61,
+    479.995
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/01067479000146/2027/4",
+  "local": "Anápolis/GO",
+  "orgao": "MUNICIPIO DE ANAPOLIS",
+  "plataforma": null,
+  "prazo": "2027-01-06T09:00",
+  "prazo_txt": "06/01/2027 09:00",
+  "produtos": "Caixa Acústica tipo: amplificada de duas, Estabilizador Tensão capacidade: 600, te, Filmadora/Monitor Portátil tipo zoom: óp, Impressora Multifuncional tipo impressão, Notebook tela: superior a 14, in"
+ },
  "01149624000138-1-000198/2026": {
   "avisado": "2026-12-11",
   "inicio": "03/12/2026 08:30",
