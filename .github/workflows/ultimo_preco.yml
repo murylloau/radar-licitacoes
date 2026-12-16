@@ -1,0 +1,32 @@
+name: Último preço pago
+
+on:
+  push:
+    branches: [claude/project-thread-s7rnsj]
+    paths: [ultimo_preco.py, .github/workflows/ultimo_preco.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      TZ: America/Sao_Paulo
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Buscar o último preço pago de cada produto
+        run: python3 ultimo_preco.py
+      - name: Guardar o resultado
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f dados/ultimo_preco.json ] || exit 0
+          git add dados/ultimo_preco.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Último preço pago dos produtos das licitações abertas"
+          for i in 1 2 3; do git pull --rebase --quiet && git push --quiet && exit 0; sleep 5; done
