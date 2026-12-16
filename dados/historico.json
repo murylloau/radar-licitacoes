@@ -394,6 +394,40 @@
   "prazo_txt": "21/12/2026 08:30",
   "produtos": "Notebook tela: até 14, interatividade da"
  },
+ "02186757000147-1-000036/2026": {
+  "avisado": "2026-12-16",
+  "inicio": "14/12/2026 10:00",
+  "itens": [
+   [
+    "PEN DRIVE 16 GB",
+    85.0,
+    "UNI",
+    43.5,
+    55.8
+   ],
+   [
+    "PEN DRIVE 32 GB",
+    89.0,
+    "UNI",
+    62.04,
+    45.0
+   ],
+   [
+    "PEN DRIVE 8 GB",
+    85.0,
+    "UNI",
+    40.29,
+    53.45
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/02186757000147/2026/36",
+  "local": "Itajá/GO",
+  "orgao": "MUNICIPIO DE ITAJA",
+  "plataforma": "https://www.slicx.com.br",
+  "prazo": "2026-12-29T08:00:00",
+  "prazo_txt": "29/12/2026 08:00",
+  "produtos": "PEN DRIVE 16 GB, PEN DRIVE 32 GB, PEN DRIVE 8 GB"
+ },
  "02320364000184-1-000022/2026": {
   "avisado": "2026-12-11",
   "inicio": "07/12/2026 09:30",
@@ -441,6 +475,33 @@
   "prazo": "2026-12-17T09:30:00",
   "prazo_txt": "17/12/2026 09:30",
   "produtos": "ESTAÇÃO DE TRABALHO COMPLETA (DESKTOP + , IMPRESSORA MULTIFUNCIONAL LASER MONOCROM, MULTIFUNCIONAL COLORIDA A4 (SISTEMA TANQ, NOTEBOOK - NOTEBOOK, conforme especifica, PROJETOR MULTIMÍDIA - PROJETOR M"
+ },
+ "10972223000174-1-000002/2026": {
+  "avisado": "2026-12-16",
+  "inicio": "15/12/2026 08:44",
+  "itens": [
+   [
+    "Notebook com processador com desempenho igual ou superior ao Intel Core i5 de 13ª geração ",
+    2.0,
+    "UND",
+    null,
+    3709.34
+   ],
+   [
+    "Computador desktop equipado com processador de desempenho equivalente ou superior a um Int",
+    2.0,
+    "UND",
+    5200.0,
+    2950.0
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/10972223000174/2026/2",
+  "local": "Itapirapuã/GO",
+  "orgao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL",
+  "plataforma": "https://licitanet.com.br/sessao/211349",
+  "prazo": "2026-12-21T08:15:00",
+  "prazo_txt": "21/12/2026 08:15",
+  "produtos": "Computador desktop equipado com processa, Notebook com processador com desempenho "
  },
  "14662637000158-1-000034/2026": {
   "avisado": "2026-12-11",
