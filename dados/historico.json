@@ -210,6 +210,33 @@
   "prazo_txt": "14/12/2026 08:00",
   "produtos": "LOTE 1 - NOBREAK 1200VA"
  },
+ "01165729000180-1-000471/2026": {
+  "avisado": "2026-12-17",
+  "inicio": "16/12/2026 18:00",
+  "itens": [
+   [
+    "LOTE 10 – INFORMÁTICA - Computador de mesa completo com 16 GB de RAM, SSD de 1 TB e monito",
+    2.0,
+    "Unidade",
+    4146.89,
+    null
+   ],
+   [
+    "LOTE 10 – INFORMÁTICA - Impressora multifuncional colorida a jato de tinta",
+    1.0,
+    "Unidade",
+    4505.97,
+    1589.95
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/01165729000180/2026/471",
+  "local": "Jataí/GO",
+  "orgao": "MUNICIPIO DE JATAI",
+  "plataforma": "https://www.portaldecompraspublicas.com.br/processos/GO/Prefeitura-Municipal-de-Jatai-1755/PE-165-2026-2026-532237",
+  "prazo": "2027-01-05T08:00:00",
+  "prazo_txt": "05/01/2027 08:00",
+  "produtos": "LOTE 10 – INFORMÁTICA - Computador de me, LOTE 10 – INFORMÁTICA - Impressora multi"
+ },
  "01291707000167-1-000105/2026": {
   "avisado": "2026-12-11",
   "inicio": "11/12/2026 12:00",
@@ -503,6 +530,26 @@
   "prazo_txt": "21/12/2026 08:15",
   "produtos": "Computador desktop equipado com processa, Notebook com processador com desempenho "
  },
+ "10972223000174-1-000003/2026": {
+  "avisado": "2026-12-17",
+  "inicio": "16/12/2026 09:43",
+  "itens": [
+   [
+    "Computador equipado com processador Intel Core i7, 10ª geração, memória RAM de 16 GB, SSD ",
+    3.0,
+    "UND",
+    5099.66,
+    4500.0
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/10972223000174/2026/3",
+  "local": "Itapirapuã/GO",
+  "orgao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL",
+  "plataforma": "https://licitanet.com.br/sessao/211497",
+  "prazo": "2026-12-30T08:30:00",
+  "prazo_txt": "30/12/2026 08:30",
+  "produtos": "Computador equipado com processador Inte"
+ },
  "14662637000158-1-000034/2026": {
   "avisado": "2026-12-11",
   "inicio": "09/12/2026 08:30",
@@ -522,6 +569,82 @@
   "prazo": "2026-12-22T08:59:00",
   "prazo_txt": "22/12/2026 08:59",
   "produtos": "Impressora multifuncional BROTHER DCP-L5"
+ },
+ "24857096000177-1-000028/2026": {
+  "avisado": "2026-12-17",
+  "inicio": "16/12/2026 08:00",
+  "itens": [
+   [
+    "Pen Drive 16 GB. Podendo ser Kingston ou similar em qualidade.",
+    522.0,
+    "UN",
+    39.3,
+    55.8
+   ],
+   [
+    "Pen Drive 32GB, tamanho médio 4 a 6 cm. Podendo ser Kingston ou similar em qualidade.",
+    100.0,
+    "UN",
+    49.6333,
+    41.745000000000005
+   ],
+   [
+    "PEN DRIVE KINGSTON 4 GB",
+    100.0,
+    "UN",
+    29.5,
+    53.45
+   ],
+   [
+    "MOUSE ÓPTICO COM FIO- USB CONEXÃO USB 2.0 OU SUPERIOR, RESOLUÇÃO MÍNIMA DE 1.000 DPI, CONT",
+    20.0,
+    "UN",
+    61.8125,
+    29.435000000000002
+   ],
+   [
+    "MOUSE ÓPTICO SEM FIO- USB, COM CONEXÃO WIRELESS DE 2,4 GHZ, POR MEIO DE RECEPTOR USB, RESO",
+    20.0,
+    "UN",
+    105.2875,
+    78.68
+   ],
+   [
+    "MOUSE PAD IMPERMEÁVEL COURO SINTÉTICO GRANDE PRECISÃO ERGONOMICO GAMER DESK PADSPEED CONTR",
+    10.0,
+    "UN",
+    181.8333,
+    null
+   ],
+   [
+    "MOUSE PAD PEQUENO ANTIDERRAPANTE CONFORT PRETO 25X20CM",
+    20.0,
+    "UN",
+    39.5875,
+    11.0
+   ],
+   [
+    "SUPORTE PARA CPU E NOBREAK COM RODÍZIOS GUIDE",
+    30.0,
+    "UN",
+    137.425,
+    39.95
+   ],
+   [
+    "TECLADO: USB, ABNT2, COM FIO, REFORÇADO, PODENDO SER MICROSOFT, LOGITECH, CORSAIR OU SUPER",
+    20.0,
+    "UN",
+    114.6,
+    25.439999999999998
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/24857096000177/2026/28",
+  "local": "Bonfinópolis/GO",
+  "orgao": "MUNICIPIO DE BONFINOPOLIS",
+  "plataforma": null,
+  "prazo": "2027-01-06T07:59:00",
+  "prazo_txt": "06/01/2027 07:59",
+  "produtos": "MOUSE PAD IMPERMEÁVEL COURO SINTÉTICO GR, MOUSE PAD PEQUENO ANTIDERRAPANTE CONFORT, MOUSE ÓPTICO COM FIO- USB CONEXÃO USB 2., MOUSE ÓPTICO SEM FIO- USB, COM CONEXÃO W, PEN DRIVE KINGSTON 4 GB, Pen Dri"
  },
  "25107525000151-1-000476/2026": {
   "avisado": "2026-12-11",
