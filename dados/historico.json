@@ -237,6 +237,82 @@
   "prazo_txt": "05/01/2027 08:00",
   "produtos": "LOTE 10 – INFORMÁTICA - Computador de me, LOTE 10 – INFORMÁTICA - Impressora multi"
  },
+ "01223916000173-1-000103/2026": {
+  "avisado": "2026-12-18",
+  "inicio": "18/12/2026 10:46",
+  "itens": [
+   [
+    "Computador profissional (para estúdio de podcast)\nResponsável pelo armazenamento, edição e",
+    2.0,
+    "UN",
+    4308.68,
+    null
+   ],
+   [
+    "SSD Externo\nArmazenamento adicional para backup e edição dos arquivos. Capacidade: 2 TB ou",
+    5.0,
+    "UN",
+    490.61,
+    null
+   ],
+   [
+    "Fones de Ouvido Fechados.\nPermitem monitoramento preciso do áudio durante a gravação. \nCar",
+    10.0,
+    "UN",
+    312.99,
+    null
+   ],
+   [
+    "Régua/Filtro de Linha Profissional\nProtege os equipamentos contra oscilações elétricas. \nA",
+    5.0,
+    "UN",
+    67.33,
+    null
+   ],
+   [
+    "Monitor de Retorno HDMI (para estúdio de Podcast)\nTela e Resolução: Tamanho do Painel: 15.",
+    2.0,
+    "UN",
+    3541.83,
+    null
+   ],
+   [
+    "Smart TV 50 a 55\nUtilizada como monitor auxiliar e elemento de cenário. \nTamanho: Entre 50",
+    2.0,
+    "UN",
+    2151.92,
+    null
+   ],
+   [
+    "Cabos HDMI\nResponsáveis pela transmissão do sinal de vídeo. \nCaracterísticas: Alta qualida",
+    10.0,
+    "UN",
+    32.5,
+    null
+   ],
+   [
+    "Roteador Wi-Fi de Alta Performance\nGarante conexão estável para transmissões e uploads.\nAp",
+    3.0,
+    "UN",
+    299.5,
+    null
+   ],
+   [
+    "Nobreak\nProtege os equipamentos em caso de queda de energia. \nAplicação: Segurança e conti",
+    4.0,
+    "UN",
+    590.49,
+    null
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/01223916000173/2026/103",
+  "local": "Jaraguá/GO",
+  "orgao": "MUNICIPIO DE JARAGUA",
+  "plataforma": "https://licitanet.com.br/sessao/211758",
+  "prazo": "2027-01-11T09:30:00",
+  "prazo_txt": "11/01/2027 09:30",
+  "produtos": "Cabos HDMI\nResponsáveis pela transmissão, Computador profissional (para estúdio de, Fones de Ouvido Fechados.\nPermitem monit, Monitor de Retorno HDMI (para estúdio de, Nobreak\nProtege os equipamentos "
+ },
  "01291707000167-1-000105/2026": {
   "avisado": "2026-12-11",
   "inicio": "11/12/2026 12:00",
@@ -400,6 +476,40 @@
   "prazo": "2026-12-17T09:00:00",
   "prazo_txt": "17/12/2026 09:00",
   "produtos": "Computadores e Tablets, computador tipo , Monitores e Telas, monitor, em Full HD, "
+ },
+ "01594522000121-1-000035/2026": {
+  "avisado": "2026-12-18",
+  "inicio": "17/12/2026 17:00",
+  "itens": [
+   [
+    "Disco Rígido Removível capacidade memória: 1, velocidade transferência: 5, compatibilidade",
+    1.0,
+    "Unidade",
+    819.21,
+    920.0
+   ],
+   [
+    "Memória Flash capacidade: 16, tipo: pen drive, interface: usb 2.0 e windows xp/vista/7",
+    15.0,
+    "Unidade",
+    45.81,
+    57.82
+   ],
+   [
+    "Memória Flash capacidade: 64, tipo: pen drive, interface: usb 3.0, velocidade leitura: 40,",
+    10.0,
+    "Unidade",
+    105.44,
+    48.0
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/01594522000121/2026/35",
+  "local": "Goiânia/GO",
+  "orgao": "CONSELHO REGIONAL DE ODONTOLOGIA DE GOIAS",
+  "plataforma": "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/public/compras/acompanhamento-compra?compra=38922906000092026",
+  "prazo": "2026-12-23T08:00:00",
+  "prazo_txt": "23/12/2026 08:00",
+  "produtos": "Disco Rígido Removível capacidade memóri, Memória Flash capacidade: 16, tipo: pen , Memória Flash capacidade: 64, tipo: pen "
  },
  "01759984000151-1-000039/2026": {
   "avisado": "2026-12-11",
