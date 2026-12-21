@@ -1,4 +1,45 @@
 {
+ "00394494011685-1-000002/2026": {
+  "avisado": "2026-12-21",
+  "inicio": "22/12/2026 08:00",
+  "itens": [
+   [
+    "Adaptador Conector tipo conectores: adaptador usb 3.0 macho para hdmi fêmea, aplicação: co",
+    20.0,
+    "Unidade",
+    43.46,
+    35.96
+   ],
+   [
+    "Memória Flash capacidade: 16, tipo: pen drive, interface: usb 2.0 e windows xp/vista/7",
+    2.0,
+    "Unidade",
+    37.74,
+    57.82
+   ],
+   [
+    "Cabo Rede Computador material revestimento: polietileno especial, material condutor: cobre",
+    610.0,
+    "Metro",
+    3.3,
+    3.745
+   ],
+   [
+    "Mouse Computador tamanho: padrão, sensor: led, tipo conector: usb, conectividade: com fio",
+    20.0,
+    "Unidade",
+    55.18,
+    30.5
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/00394494011685/2026/2",
+  "local": "Goiânia/GO",
+  "orgao": "MINISTERIO DA JUSTICA E SEGURANCA PUBLICA",
+  "plataforma": "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/public/compras/acompanhamento-compra?compra=20012106000052026",
+  "prazo": "2026-12-28T08:00:00",
+  "prazo_txt": "28/12/2026 08:00",
+  "produtos": "Adaptador Conector tipo conectores: adap, Cabo Rede Computador material revestimen, Memória Flash capacidade: 16, tipo: pen , Mouse Computador tamanho: padrão, sensor"
+ },
  "00508903000188-1-002435/2026": {
   "avisado": "2026-12-11",
   "inicio": "10/12/2026 14:00",
@@ -477,6 +518,26 @@
   "prazo_txt": "17/12/2026 09:00",
   "produtos": "Computadores e Tablets, computador tipo , Monitores e Telas, monitor, em Full HD, "
  },
+ "01567601000143-1-000415/2026": {
+  "avisado": "2026-12-21",
+  "inicio": "21/12/2026 09:00",
+  "itens": [
+   [
+    "Localizador Cabo aplicação: cabo utp 4 pares e de telefonia, componentes: gerador de tom e",
+    1.0,
+    "Unidade",
+    114.66,
+    null
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/01567601000143/2026/415",
+  "local": "Goiânia/GO",
+  "orgao": "UNIVERSIDADE FEDERAL DE GOIAS",
+  "plataforma": "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/public/compras/acompanhamento-compra?compra=15305205000952026",
+  "prazo": "2027-01-07T09:00:00",
+  "prazo_txt": "07/01/2027 09:00",
+  "produtos": "Localizador Cabo aplicação: cabo utp 4 p"
+ },
  "01594522000121-1-000035/2026": {
   "avisado": "2026-12-18",
   "inicio": "17/12/2026 17:00",
@@ -782,5 +843,53 @@
   "prazo": "2026-12-14T08:30:00",
   "prazo_txt": "14/12/2026 08:30",
   "produtos": "CANETA 3D + CABO USB, FILAMENTO PLA 1,75 MM PARA IMPRESSORA 3D"
+ },
+ "25107525000151-1-000500/2026": {
+  "avisado": "2026-12-21",
+  "inicio": "21/12/2026 17:00",
+  "itens": [
+   [
+    "MONITOR 27 POLEGADAS 4K DE ALTO DESEMPENHO",
+    15.0,
+    "Unidade",
+    1666.58,
+    969.495
+   ],
+   [
+    "NOTEBOOK DE ALTO DESEMPENHO",
+    2.0,
+    "Unidade",
+    10386.33,
+    11549.0
+   ],
+   [
+    "IMPRESSORA PLOTTER 24 POLEGADAS",
+    1.0,
+    "Unidade",
+    5746.63,
+    null
+   ],
+   [
+    "IMPRESSORA 3D COM SISTEMA MULTIFILAMENTO E KIT INICIAL DE 6 CARRETEIS DE FILAMENTO",
+    1.0,
+    "Unidade",
+    8882.93,
+    null
+   ],
+   [
+    "IMPRESSORA MULTIFUNCIONAL LASER MONOCROMATICA CORPORATIVA COM 4 CARTUCHOS DE TONER ADICION",
+    1.0,
+    "Unidade",
+    8033.0,
+    2865.0
+   ]
+  ],
+  "link": "https://pncp.gov.br/app/editais/25107525000151/2026/500",
+  "local": "Senador Canedo/GO",
+  "orgao": "MUNICIPIO DE SENADOR CANEDO",
+  "plataforma": "https://www.portaldecompraspublicas.com.br/processos/GO/Prefeitura-Municipal-de-Senador-Canedo-992/RPE-136-2026-2026-533280",
+  "prazo": "2027-01-11T08:30:00",
+  "prazo_txt": "11/01/2027 08:30",
+  "produtos": "IMPRESSORA 3D COM SISTEMA MULTIFILAMENTO, IMPRESSORA MULTIFUNCIONAL LASER MONOCROM, IMPRESSORA PLOTTER 24 POLEGADAS, MONITOR 27 POLEGADAS 4K DE ALTO DESEMPEN, NOTEBOOK DE ALTO DESEMPENHO"
  }
 }
